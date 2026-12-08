@@ -35,7 +35,7 @@ docker-compose.prod.yml
 gunicorn.ctl
 
 # Статика и медиа
-staticfiles/
+# staticfiles/
 media/
 
 # Окружение
