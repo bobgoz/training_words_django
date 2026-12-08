@@ -3,10 +3,12 @@
 import csv
 import io
 import logging
+from datetime import datetime
 from random import shuffle
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -15,6 +17,7 @@ from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
+    TemplateView,
     UpdateView,
 )
 from phrase.constants import MIN_ACTIVE_PHRASES
@@ -525,3 +528,50 @@ class CSVDownloadWordsView(View):
                 raise
 
         return redirect('add_word')
+
+
+class TrainingCalendarView(LoginRequiredMixin, TemplateView):
+    """Страница календаря тренировок."""
+
+    template_name = 'training/training_calendar.html'
+
+
+class TrainingCalendarDataView(LoginRequiredMixin, View):
+    """API endpoint для получения данных о тренировках за месяц."""
+
+    def get(self, request):
+        """Возвращает JSON с тренировками за указанный месяц."""
+        try:
+            year = int(request.GET.get('year', datetime.now().year))
+            month = int(request.GET.get('month', datetime.now().month))
+        except (ValueError, TypeError):
+            return JsonResponse({'error': 'Неверный формат даты'}, status=400)
+
+        # Получаем все тренировки пользователя за месяц
+        sessions = TrainingSession.objects.filter(
+            user=request.user,
+            started_at__year=year,
+            started_at__month=month,
+        ).order_by('started_at')
+
+        # Группируем тренировки по дням
+        calendar_data = {}
+        for session in sessions:
+            day = session.started_at.day
+            if day not in calendar_data:
+                calendar_data[day] = []
+
+            calendar_data[day].append({
+                'id': session.id,
+                'time': session.started_at.strftime('%H:%M'),
+                'total_words': session.total_words,
+                'correct_words': session.correct_words,
+                'incorrect_words': session.incorrect_words,
+                'accuracy': session.accuracy,
+            })
+
+        return JsonResponse({
+            'year': year,
+            'month': month,
+            'sessions': calendar_data,
+        })

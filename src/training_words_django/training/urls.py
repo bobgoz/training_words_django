@@ -61,4 +61,14 @@ urlpatterns = [
         views.CSVDownloadWordsView.as_view(),
         name='download_words',
     ),
+    path(
+        'calendar/',
+        views.TrainingCalendarView.as_view(),
+        name='training_calendar',
+    ),
+    path(
+        'calendar/data/',
+        views.TrainingCalendarDataView.as_view(),
+        name='training_calendar_data',
+    ),
 ]

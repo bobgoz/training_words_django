@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Календарь тренировок{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">📅 Календарь тренировок</h1>
+      <p class="page-subtitle">Отслеживайте историю ваших тренировок</p>
+    </div>
+  </div>
+
+  {% comment %} <div class="d-flex justify-content-center"> {% endcomment %}
+  <div class="surface-card">
+    <div class="surface-card__body">
+      <!-- Навигация по месяцам -->
+      <div class="calendar-header">
+        <div class="calendar-header__nav">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="prevMonth">
+            ← Пред.
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="nextMonth">
+            След. →
+          </button>
+        </div>
+        <h3 class="calendar-month-title" id="currentMonth"></h3>
+        <button type="button" class="btn btn-primary btn-sm" id="todayBtn">
+          📅 Сегодня
+        </button>
+      </div>
+
+      <!-- Календарная сетка -->
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Заголовки дней недели -->
+        <div class="calendar-weekday">Пн</div>
+        <div class="calendar-weekday">Вт</div>
+        <div class="calendar-weekday">Ср</div>
+        <div class="calendar-weekday">Чт</div>
+        <div class="calendar-weekday">Пт</div>
+        <div class="calendar-weekday">Сб</div>
+        <div class="calendar-weekday">Вс</div>
+
+        <!-- Дни будут добавлены через JavaScript -->
+      </div>
+
+      <!-- Тултип (скрытый, показывается при hover) -->
+      <div class="calendar-tooltip" id="calendarTooltip">
+        <div class="calendar-tooltip__content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно с деталями -->
+  <div class="modal fade" id="trainingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Тренировки за день</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Контент добавляется через JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    const calendarApiUrl = "{% url 'training_calendar_data' %}";
+  </script>
+  <script src="{% static 'js/calendar.js' %}"></script>
+{% endblock %}
