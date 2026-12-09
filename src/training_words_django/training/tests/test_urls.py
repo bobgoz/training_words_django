@@ -15,7 +15,7 @@ class TestTrainingUrl(TestCase):
             reverse('learned_words'),
         ]
 
-        self.user = get_user_model().objects.create_user('user', 'user@mail.ru')
+        self.user = get_user_model().objects.create_user('user', 'user@mail.ru',)
 
         self.client.force_login(self.user)
 

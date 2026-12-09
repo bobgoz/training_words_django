@@ -23,7 +23,6 @@ services:
       - db
     volumes:
       - media:/app/media
-      - staticfiles:/app/staticfiles
       - static:/app/static
       - /logs:/app/logs
     restart: unless-stopped
@@ -65,5 +64,4 @@ volumes:
   postgres_data:
   media:
   static:
-  staticfiles:
   redis_data:
