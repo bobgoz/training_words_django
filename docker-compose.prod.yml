@@ -23,7 +23,7 @@ services:
       - db
     volumes:
       - media:/app/media
-      - static:/app/static
+      - static:/app/staticfiles
       - /logs:/app/logs
     restart: unless-stopped
     networks:
