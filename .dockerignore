@@ -25,7 +25,6 @@ prod/
 *.db
 
 # Бэкапы
-*.json
 *.sql
 
 # Docker
