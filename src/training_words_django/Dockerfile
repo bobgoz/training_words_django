@@ -45,6 +45,9 @@ COPY --from=builder --chown=appuser:appgroup /app/.venv /app/.venv
 # Копируем весь код проекта из builder
 COPY --from=builder --chown=appuser:appgroup /app/ /app/
 
+# Создаём папку для статики с правильными правами
+RUN mkdir -p /app/staticfiles && chown -R appuser:appgroup /app/staticfiles
+
 # Добавляем виртуальное окружение в PATH
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
