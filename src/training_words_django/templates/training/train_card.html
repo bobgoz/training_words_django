@@ -45,7 +45,7 @@
 
             <!-- Кнопки действий -->
             <div class="d-flex mt-4 mb-4">
-              <form method="post" action="{% url 'train_answer' %}" class="flex-grow-1">
+              <form method="post" action="{% url 'testing_answer' %}" class="flex-grow-1">
                 {% csrf_token %}
                 <input type="hidden" name="word_id" value="{{ object.id }}">
                 <div class="d-flex gap-3">
@@ -136,7 +136,7 @@
         </div>
         <!-- Прервать тренировку -->
         <div class="text-center">
-          <form action="{% url 'train_answer' %}" method="post">
+          <form action="{% url 'testing_answer' %}" method="post">
             {% csrf_token %}
             {% bootstrap_button "Прервать тренировку" button_class="btn btn-outline-warning rounded-pill py-2" button_type="submit" name="is_abort" value="true" %}
           </form>

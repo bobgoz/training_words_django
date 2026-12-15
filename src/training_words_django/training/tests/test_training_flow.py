@@ -23,7 +23,7 @@ class TrainingFlowViewTest(TestCase):
         self.training_setup_url = reverse("training_setup")
         self.train_card_url = reverse("train_card")
         self.train_answer_url = reverse("train_answer")
-        self.train_complete_url = reverse("train_complete")
+        self.testing_complete_url = reverse("testing_complete")
 
         Word.objects.bulk_create(
             [
@@ -64,13 +64,13 @@ class TrainingFlowViewTest(TestCase):
             )
 
             expected_url = (
-                self.train_complete_url
+                self.testing_complete_url
                 if index == len(training_ids) - 1
                 else self.train_card_url
             )
             self.assertRedirects(answer_response, expected_url)
 
-        complete_response = self.client.get(self.train_complete_url)
+        complete_response = self.client.get(self.testing_complete_url)
 
         self.assertEqual(complete_response.status_code, 200)
         self.assertEqual(complete_response.context["total_words"], 10)

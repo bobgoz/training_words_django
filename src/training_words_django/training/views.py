@@ -3,7 +3,7 @@
 import csv
 import io
 import logging
-from datetime import datetime
+from datetime import UTC, datetime, timezone
 from random import shuffle
 
 from django.contrib import messages
@@ -11,7 +11,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.utils import timezone
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -208,7 +207,7 @@ class SearchView(BaseShowingViewMixin):
         return Word.objects.none()
 
 
-class TrainingSetupView(LoginRequiredMixin, View):
+class TestingSetupView(LoginRequiredMixin, View):
     """Настройка и начало тренировки."""
 
     def get(self, request):
@@ -244,7 +243,7 @@ class TrainingSetupView(LoginRequiredMixin, View):
             messages.warning(
                 request, 'Нет слов для тренировки с выбранными параметрами!'
             )
-            return redirect('training_setup')
+            return redirect('testing_setup')
 
         request.session.setdefault(
             'training_words',
@@ -257,7 +256,7 @@ class TrainingSetupView(LoginRequiredMixin, View):
         request.session.setdefault('training_session_id', None)
 
         # Переходим к первому слову
-        return redirect('train_card')
+        return redirect('testing_card')
 
     def _get_word_ids(self, user, cleaned_data) -> list:
         """Формирует список ID слов по настройкам."""
@@ -283,7 +282,7 @@ class TrainingSetupView(LoginRequiredMixin, View):
         return object_ids
 
 
-class TrainCardView(LoginRequiredMixin, View):
+class TestingCardView(LoginRequiredMixin, View):
     """Показывает текущее слово тренировки."""
 
     def get(self, request):
@@ -318,7 +317,7 @@ class TrainCardView(LoginRequiredMixin, View):
         return render(request, 'training/train_card.html', context)
 
 
-class TrainAnswerView(LoginRequiredMixin, View):
+class TestingAnswerView(LoginRequiredMixin, View):
     """Обработка ответа пользователя."""
 
     def post(self, request):
@@ -334,7 +333,7 @@ class TrainAnswerView(LoginRequiredMixin, View):
         is_abort: bool = request.POST.get('is_abort') == 'true'
 
         if is_abort:
-            return redirect('train_complete')
+            return redirect('testing_complete')
 
         if object_type == 'words':
             object = Word.objects.get(pk=object_id, user=request.user)
@@ -374,12 +373,12 @@ class TrainAnswerView(LoginRequiredMixin, View):
         request.session['training_current_index'] = current_index + 1
 
         if current_index + 1 >= len(training_ids):
-            return redirect('train_complete')
+            return redirect('testing_complete')
 
-        return redirect('train_card')
+        return redirect('testing_card')
 
 
-class TrainCompleteView(LoginRequiredMixin, View):
+class TestingCompleteView(LoginRequiredMixin, View):
     """Завершение тренировки — вывод статистики."""
 
     def get(self, request):
@@ -406,7 +405,7 @@ class TrainCompleteView(LoginRequiredMixin, View):
             HttpResponse:
                 - Редирект на страницу тренировки (train_card),
                   если тренировка не завершена.
-                - Рендер шаблона 'training/train_complete.html'
+                - Рендер шаблона 'training/testing_complete.html'
                   с контекстом статистики.
 
         Контекст для шаблона:
@@ -449,7 +448,7 @@ class TrainCompleteView(LoginRequiredMixin, View):
             training_session.incorrect_words = incorrect_count
             training_session.save()
         else:
-            return redirect('training_setup')
+            return redirect('testing_setup')
 
         clean_session(request)
         # Рассчитываем процент правильных ответов
@@ -466,7 +465,7 @@ class TrainCompleteView(LoginRequiredMixin, View):
             'session': training_session,
         }
 
-        return render(request, 'training/train_complete.html', context)
+        return render(request, 'training/testing_complete.html', context)
 
 
 class ResetLearnedWordsView(LoginRequiredMixin, View):
@@ -485,7 +484,7 @@ class ResetLearnedWordsView(LoginRequiredMixin, View):
         return redirect('active_words')
 
 
-class CSVDownloadWordsView(View):
+class DownloadWordsView(View):
     """Вью для обработки загрузки csv-файла с данными."""
 
     def post(self, request):
@@ -530,20 +529,24 @@ class CSVDownloadWordsView(View):
         return redirect('add_word')
 
 
-class TrainingCalendarView(LoginRequiredMixin, TemplateView):
+class CalendarView(LoginRequiredMixin, TemplateView):
     """Страница календаря тренировок."""
 
-    template_name = 'training/training_calendar.html'
+    template_name = 'training/calendar.html'
 
 
-class TrainingCalendarDataView(LoginRequiredMixin, View):
+class CalendarDataView(LoginRequiredMixin, View):
     """API endpoint для получения данных о тренировках за месяц."""
 
     def get(self, request):
         """Возвращает JSON с тренировками за указанный месяц."""
         try:
-            year = int(request.GET.get('year', datetime.now().year))
-            month = int(request.GET.get('month', datetime.now().month))
+            year = int(
+                request.GET.get('year', datetime.now(tz=UTC).year),
+            )
+            month = int(
+                request.GET.get('month', datetime.now(tz=timezone.utcы).month),
+            )
         except (ValueError, TypeError):
             return JsonResponse({'error': 'Неверный формат даты'}, status=400)
 
@@ -561,17 +564,21 @@ class TrainingCalendarDataView(LoginRequiredMixin, View):
             if day not in calendar_data:
                 calendar_data[day] = []
 
-            calendar_data[day].append({
-                'id': session.id,
-                'time': session.started_at.strftime('%H:%M'),
-                'total_words': session.total_words,
-                'correct_words': session.correct_words,
-                'incorrect_words': session.incorrect_words,
-                'accuracy': session.accuracy,
-            })
+            calendar_data[day].append(
+                {
+                    'id': session.id,
+                    'time': session.started_at.strftime('%H:%M'),
+                    'total_words': session.total_words,
+                    'correct_words': session.correct_words,
+                    'incorrect_words': session.incorrect_words,
+                    'accuracy': session.accuracy,
+                }
+            )
 
-        return JsonResponse({
-            'year': year,
-            'month': month,
-            'sessions': calendar_data,
-        })
+        return JsonResponse(
+            {
+                'year': year,
+                'month': month,
+                'sessions': calendar_data,
+            }
+        )

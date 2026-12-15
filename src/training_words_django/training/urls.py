@@ -41,34 +41,36 @@ urlpatterns = [
     ),
     path('search', views.SearchView.as_view(), name='search'),
     path(
-        'train/setup/',
-        views.TrainingSetupView.as_view(),
-        name='training_setup',
-    ),
-    path('train/card/', views.TrainCardView.as_view(), name='train_card'),
-    path(
-        'train/answer/',
-        views.TrainAnswerView.as_view(),
-        name='train_answer',
+        'testing/setup/',
+        views.TestingSetupView.as_view(),
+        name='testing_setup',
     ),
     path(
-        'train/complete/',
-        views.TrainCompleteView.as_view(),
-        name='train_complete',
+        'testing/card/', views.TestingCardView.as_view(), name='testing_card'
+    ),
+    path(
+        'testing/answer/',
+        views.TestingAnswerView.as_view(),
+        name='testing_answer',
+    ),
+    path(
+        'testing/complete/',
+        views.TestingCompleteView.as_view(),
+        name='testing_complete',
     ),
     path(
         'download-words/',
-        views.CSVDownloadWordsView.as_view(),
+        views.DownloadWordsView.as_view(),
         name='download_words',
     ),
     path(
         'calendar/',
-        views.TrainingCalendarView.as_view(),
-        name='training_calendar',
+        views.CalendarView.as_view(),
+        name='calendar',
     ),
     path(
         'calendar/data/',
-        views.TrainingCalendarDataView.as_view(),
-        name='training_calendar_data',
+        views.CalendarDataView.as_view(),
+        name='calendar_data',
     ),
 ]

@@ -19,16 +19,17 @@ class TestUser(TestCase):
         # )
         self.email = "valid_email@example.ru"
         self.password = "frikazoid"
-        self.valid_data_to_register = dict(
-            username="username",
-            email=self.email,
-            password1=self.password,
-            password2=self.password,
-        )
-        self.login_data = dict(
-            username=self.email,
-            password=self.password,
-        )
+        self.valid_data_to_register = {
+            'username': "username",
+            'email': self.email,
+            'password1': self.password,
+            'password2': self.password,
+        }
+
+        self.login_data = {
+            'username': self.email,
+            'password': self.password,
+        }
 
     def test_user_can_register_and_login(self):
         response_register = self.client.post(

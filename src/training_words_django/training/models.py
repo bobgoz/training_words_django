@@ -31,11 +31,11 @@ class Word(
 
     active_items_manager_name = 'words'
 
-    LANGUAGE_CHOICES = [
+    LANGUAGE_CHOICES = (
         ('en', 'Английское'),
         ('ru', 'Русское'),
         ('unknown', 'Не определено'),
-    ]
+    )
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -87,16 +87,16 @@ class Word(
     objects = models.Manager()
 
     class Meta:
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=['word', 'user'],
                 name='unique_words_for_user',
             ),
-        ]
-        indexes = [
+        )
+        indexes = (
             models.Index(fields=['user', 'next_review_date']),
             models.Index(fields=['user', 'is_active']),
-        ]
+        )
 
         verbose_name = 'слово'
         verbose_name_plural = 'слова'

@@ -2,6 +2,7 @@
 
 from django.test import SimpleTestCase
 from django.urls import resolve, reverse
+
 from training.views import (
     DeleteWordView,
     DetailWordView,
@@ -11,10 +12,10 @@ from training.views import (
     ShowActiveWordsView,
     ShowInactiveWordsView,
     ShowLearnedView,
-    TrainAnswerView,
-    TrainCardView,
-    TrainCompleteView,
-    TrainingSetupView,
+    TestingAnswerView,
+    TestingCardView,
+    TestingCompleteView,
+    TestingSetupView,
     WordCreateView,
 )
 
@@ -53,8 +54,8 @@ class TrainingUrlsTest(SimpleTestCase):
         self.assertEqual(resolve(url).func.view_class, DeleteWordView)
 
     def test_training_setup_resolve_view(self):
-        url = reverse('training_setup')
-        self.assertEqual(resolve(url).func.view_class, TrainingSetupView)
+        url = reverse('testing_setup')
+        self.assertEqual(resolve(url).func.view_class, TestingSetupView)
 
     def test_reset_learned_words_resolve_view(self):
         url = reverse('reset_learned_words')
@@ -65,13 +66,13 @@ class TrainingUrlsTest(SimpleTestCase):
         self.assertEqual(resolve(url).func.view_class, SearchView)
 
     def test_train_answer_words_resolve_view(self):
-        url = reverse('train_answer')
-        self.assertEqual(resolve(url).func.view_class, TrainAnswerView)
+        url = reverse('testing_answer')
+        self.assertEqual(resolve(url).func.view_class, TestingAnswerView)
 
-    def test_train_complete_words_resolve_view(self):
-        url = reverse('train_complete')
-        self.assertEqual(resolve(url).func.view_class, TrainCompleteView)
+    def test_testing_complete_words_resolve_view(self):
+        url = reverse('testing_complete')
+        self.assertEqual(resolve(url).func.view_class, TestingCompleteView)
 
     def test_train_card_resolve_view(self):
-        url = reverse('train_card')
-        self.assertEqual(resolve(url).func.view_class, TrainCardView)
+        url = reverse('testing_card')
+        self.assertEqual(resolve(url).func.view_class, TestingCardView)
