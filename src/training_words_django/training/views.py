@@ -532,7 +532,7 @@ class DownloadWordsView(View):
 class CalendarView(LoginRequiredMixin, TemplateView):
     """Страница календаря тренировок."""
 
-    template_name = 'training/calendar.html'
+    template_name = 'training/training_calendar.html'
 
 
 class CalendarDataView(LoginRequiredMixin, View):
@@ -582,3 +582,61 @@ class CalendarDataView(LoginRequiredMixin, View):
                 'sessions': calendar_data,
             }
         )
+
+
+class PracticeStartView(LoginRequiredMixin, View):
+    """Вью для обработки начала практики."""
+
+    def get(self, request):
+        """
+        Формирование данных в сессии для работы логики практики.
+
+        Получение списка id объектов Word и передача их в ключ
+        practice_word_ids словаря session
+        """
+        request.session['practice_word_ids'] = list(
+            Word.objects.filter(
+                user=request.user,
+                is_active=True,
+            ).values_list(
+                'id',
+                flat=True,
+            )
+        )
+        request.session['practice_current_index'] = 0
+
+        return render(request, 'training/practice/practice_start.html')
+
+
+class PracticeCardView(LoginRequiredMixin, View):
+    """Вью для обработки карточки для практики."""
+
+    def get(self, request):
+        """Обработка POST-запросе при переходе на следующую карточку."""
+        practice_word_ids = request.session['practice_word_ids']
+        practice_current_index = request.session['practice_current_index']
+
+        if practice_current_index >= len(practice_word_ids):
+            return redirect('practice_start')
+
+        current_word_id = practice_word_ids[practice_current_index]
+        current_word = Word.objects.get(pk=current_word_id)
+
+        return render(
+            request,
+            'training/practice/practice_card.html',
+            {'object': current_word},
+        )
+
+
+class PracticeNextView(LoginRequiredMixin, View):
+    """Вью для обработки перехода на следующую карточку."""
+
+    def post(self, request):
+        """Обработка POST-запроса для перехода на следующую карточку."""
+
+        practice_current_index = request.session['practice_current_index']
+
+        request.session['practice_current_index'] = practice_current_index + 1
+
+        return redirect('practice_card')

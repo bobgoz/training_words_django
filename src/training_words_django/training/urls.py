@@ -73,4 +73,19 @@ urlpatterns = [
         views.CalendarDataView.as_view(),
         name='calendar_data',
     ),
+    path(
+        'practice/',
+        views.PracticeStartView.as_view(),
+        name='practice_start',
+    ),
+    path(
+        'practice/card/',
+        views.PracticeCardView.as_view(),
+        name='practice_card',
+    ),
+    path(
+        'practice/next/',
+        views.PracticeNextView.as_view(),
+        name='practice_next',
+    ),
 ]

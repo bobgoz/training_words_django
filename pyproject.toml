@@ -164,6 +164,7 @@ exclude = [
     "site-packages",
     "venv",
     "migrations",
+    "manage.py",
 ]
 
 
