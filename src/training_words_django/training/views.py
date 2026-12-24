@@ -1,4 +1,4 @@
-"""Модуль содержащий Views приложения Training."""
+"""Представления словаря, тестирования и практики."""
 
 import csv
 import io
@@ -27,14 +27,14 @@ from .forms import (
     CreateWordForm,
     CSVUploadForm,
     EditWordForm,
-    TrainingSettingsForm,
+    TestingSettingsForm,
 )
 from .mixins import (
     BaseShowingViewMixin,
     WordAcessMixin,
 )
-from .models import TrainingSession, Word
-from .services import clean_session
+from .models import TestingSession, Word
+from .services import clean_testing_session
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ class WordCreateView(LoginRequiredMixin, CreateView):
 class ShowActiveWordsView(BaseShowingViewMixin):
     """Вью для отображения активных слов."""
 
-    page_title = 'Активные слова (участвуют в тренировке)'
+    page_title = 'Активные слова (доступны для тестирования и практики)'
     empty_message = 'Нет активных слов'
 
     def get_queryset(self):
@@ -212,22 +212,22 @@ class TestingSetupView(LoginRequiredMixin, View):
 
     def get(self, request):
         """Показать форму настроек."""
-        clean_session(request)
+        clean_testing_session(request)
         user = request.user
 
         Word.ensure_min_active_items(user, MIN_ACTIVE_WORDS)
         Phrase.ensure_min_active_items(user, MIN_ACTIVE_PHRASES)
 
-        form = TrainingSettingsForm(user=request.user)
+        form = TestingSettingsForm(user=request.user)
         return render(request, 'training/testing/testing_start.html', {'form': form})
 
     def post(self, request):
         """Обрабатывает настройки тестирования."""
-        form = TrainingSettingsForm(request.POST, user=request.user)
+        form = TestingSettingsForm(request.POST, user=request.user)
 
         if not form.is_valid():
             return render(
-                request, 'training/testing_start.html', {'form': form}
+                request, 'training/testing/testing_start.html', {'form': form}
             )
 
         word_type = form.cleaned_data.get('word_type')
@@ -236,26 +236,26 @@ class TestingSetupView(LoginRequiredMixin, View):
         settings: dict = {
             'word_type': word_type,
         }
-        request.session.setdefault('training_settings', settings)
+        request.session.setdefault('testing_settings', settings)
 
         # Формируем список слов
         object_ids = self._get_word_ids(request.user, form.cleaned_data)
 
         if not object_ids:
             messages.warning(
-                request, 'Нет слов для тренировки с выбранными параметрами!'
+                request, 'Нет слов для тестирования с выбранными параметрами!'
             )
             return redirect('testing_start')
 
         request.session.setdefault(
-            'training_words',
+            'testing_items',
             {
                 'ids': object_ids,
                 'type': word_type,
             },
         )
-        request.session.setdefault('training_current_index', 0)
-        request.session.setdefault('training_session_id', None)
+        request.session.setdefault('testing_current_index', 0)
+        request.session.setdefault('testing_session_id', None)
 
         # Переходим к первому слову
         return redirect('testing_card')
@@ -285,16 +285,16 @@ class TestingSetupView(LoginRequiredMixin, View):
 
 
 class TestingCardView(LoginRequiredMixin, View):
-    """Показывает текущее слово тренировки."""
+    """Показывает текущую карточку тестирования."""
 
     def get(self, request):
         """Показать карточку текущего слова."""
-        training_words = request.session.get('training_words')
-        current_index = request.session.get('training_current_index')
-        training_ids = training_words['ids']
+        testing_items = request.session.get('testing_items')
+        current_index = request.session.get('testing_current_index')
+        testing_ids = testing_items['ids']
 
-        object_type = training_words['type']
-        object_id = training_ids[current_index]
+        object_type = testing_items['type']
+        object_id = testing_ids[current_index]
         if object_type == 'words':
             current_object = Word.objects.get(pk=object_id, user=request.user)
         else:
@@ -306,14 +306,14 @@ class TestingCardView(LoginRequiredMixin, View):
         # Прогресс
         progress: dict = {
             'current': current_index + 1,
-            'total': len(training_ids),
-            'percent': (current_index + 1) / len(training_ids) * 100,
+            'total': len(testing_ids),
+            'percent': (current_index + 1) / len(testing_ids) * 100,
         }
 
         context: dict = {
             'object': current_object,
             'progress': progress,
-            'word_type': request.session['training_settings']['word_type'],
+            'word_type': request.session['testing_settings']['word_type'],
         }
 
         return render(request, 'training/testing/testing_card.html', context)
@@ -326,10 +326,9 @@ class TestingAnswerView(LoginRequiredMixin, View):
         """Обработка действий пользователя."""
         object_id = request.POST.get('word_id')
 
-        training_words = request.session.get('training_words')
-        object_type = training_words['type']
-        training_ids = training_words['ids']
-        # object_id = request.session.get("training_current_index")
+        testing_items = request.session.get('testing_items')
+        object_type = testing_items['type']
+        testing_ids = testing_items['ids']
 
         is_known: bool = request.POST.get('is_known') == 'true'
         is_abort: bool = request.POST.get('is_abort') == 'true'
@@ -345,126 +344,83 @@ class TestingAnswerView(LoginRequiredMixin, View):
         # Меняем поле is_active на False уже тут
         object.update_review_schedule(is_known)
 
-        # Создаём сессию тренировки, если ещё нет
-        if not request.session['training_session_id']:
-            session = TrainingSession.objects.create(user=request.user)
-            request.session['training_session_id'] = session.id
-            request.session.setdefault('training_correct_count', 0)
-            request.session.setdefault('training_incorrect_count', 0)
-            request.session.setdefault('training_total_words', 0)
+        # Создаём сессию тестирования, если её ещё нет.
+        if not request.session['testing_session_id']:
+            testing_session = TestingSession.objects.create(user=request.user)
+            request.session['testing_session_id'] = testing_session.id
+            request.session.setdefault('testing_correct_count', 0)
+            request.session.setdefault('testing_incorrect_count', 0)
+            request.session.setdefault('testing_total_items', 0)
 
-        session_id = request.session.get('training_session_id')
-        session = TrainingSession.objects.get(id=session_id, user=request.user)
+        session_id = request.session.get('testing_session_id')
+        TestingSession.objects.get(id=session_id, user=request.user)
 
         # Обновляем статистику в сессии
         if is_known:
-            request.session['training_correct_count'] = (
-                request.session['training_correct_count'] + 1
+            request.session['testing_correct_count'] = (
+                request.session['testing_correct_count'] + 1
             )
         else:
-            request.session['training_incorrect_count'] = (
-                request.session['training_incorrect_count'] + 1
+            request.session['testing_incorrect_count'] = (
+                request.session['testing_incorrect_count'] + 1
             )
 
-        request.session['training_total_words'] = (
-            request.session['training_total_words'] + 1
+        request.session['testing_total_items'] = (
+            request.session['testing_total_items'] + 1
         )
 
         # Переходим к следующему слову
-        current_index = request.session.get('training_current_index', 0)
-        request.session['training_current_index'] = current_index + 1
+        current_index = request.session.get('testing_current_index', 0)
+        request.session['testing_current_index'] = current_index + 1
 
-        if current_index + 1 >= len(training_ids):
+        if current_index + 1 >= len(testing_ids):
             return redirect('testing_complete')
 
         return redirect('testing_card')
 
 
 class TestingCompleteView(LoginRequiredMixin, View):
-    """Завершение тренировки — вывод статистики."""
+    """Завершает тестирование и выводит статистику."""
 
     def get(self, request):
-        """Обрабатывает GET-запрос для отображения результатов тренировки.
-
-        Выполняет следующие действия:
-            1. Восполняет активные слова до минимального
-               количества (ensure_min_active_items).
-            2. Проверяет, что тренировка действительно
-               завершена (все слова отвечены).
-            3. Извлекает статистику из сессии
-               (количество правильных/неправильных ответов).
-            4. Сохраняет сессию тренировки в базу данных
-               (модель TrainingSession).
-            5. Очищает временные данные тренировки из сессии.
-            6. Рассчитывает процент правильных ответов.
-            7. Рендерит страницу с итоговой статистикой.
-
-        Args:
-            request (HttpRequest): Объект HTTP-запроса,
-                содержащий данные сессии.
-
-        Returns:
-            HttpResponse:
-                - Редирект на страницу тренировки (train_card),
-                  если тренировка не завершена.
-                - Рендер шаблона 'training/testing_complete.html'
-                  с контекстом статистики.
-
-        Контекст для шаблона:
-            total_words (int): Общее количество отвеченных слов.
-            correct_count (int): Количество правильных ответов.
-            incorrect_count (int): Количество неправильных ответов.
-            accuracy (float): Процент правильных ответов (округлён до 1 знака).
-            word_type (str): Тип слов из настроек тренировки.
-            session (TrainingSession | None): Объект сессии тренировки
-                из БД (или None).
-
-        Notes:
-            - Перед рендером происходит восполнение
-              активных слов до MIN_ACTIVE_WORDS.
-            - Если сессия не была сохранена в БД (например, при прерывании),
-              training_session будет None.
-            - Данные тренировки извлекаются из сессии
-              браузера и после сохранения
-              полностью очищаются.
-        """
+        """Сохраняет итог тестирования и отображает его статистику."""
         Word.ensure_min_active_items(request.user, MIN_ACTIVE_WORDS)
         Phrase.ensure_min_active_items(request.user, MIN_ACTIVE_PHRASES)
 
-        settings = request.session.get('training_settings')
+        testing_settings = request.session.get('testing_settings')
 
-        # Получаем статистику из сессии
-        total_words = request.session.get('training_total_words', 0)
-        correct_count = request.session.get('training_correct_count', 0)
-        incorrect_count = request.session.get('training_incorrect_count', 0)
+        # Получаем статистику из сессии тестирования.
+        total_items = request.session.get('testing_total_items', 0)
+        correct_count = request.session.get('testing_correct_count', 0)
+        incorrect_count = request.session.get('testing_incorrect_count', 0)
 
-        # Создаём сессию в БД (если ещё не создана)
-        session_id = request.session.get('training_session_id')
+        # Сохраняем сессию тестирования в БД.
+        session_id = request.session.get('testing_session_id')
         if session_id:
-            training_session = TrainingSession.objects.get(
+            testing_session = TestingSession.objects.get(
                 id=session_id, user=request.user
             )
-            training_session.ended_at = timezone.now()
-            training_session.total_words = total_words
-            training_session.correct_words = correct_count
-            training_session.incorrect_words = incorrect_count
-            training_session.save()
+            testing_session.ended_at = timezone.now()
+            testing_session.total_words = total_items
+            testing_session.correct_words = correct_count
+            testing_session.incorrect_words = incorrect_count
+            testing_session.save()
         else:
             return redirect('testing_start')
 
-        clean_session(request)
-        # Рассчитываем процент правильных ответов
+        clean_testing_session(request)
+        # Рассчитываем процент правильных ответов.
         accuracy = 0
-        if total_words > 0:
-            accuracy = round(correct_count / total_words * 100, 1)
+        if total_items > 0:
+            accuracy = round(correct_count / total_items * 100, 1)
 
         context = {
-            'total_words': total_words,
+            'total_items': total_items,
             'correct_count': correct_count,
             'incorrect_count': incorrect_count,
             'accuracy': accuracy,
-            'word_type': settings['word_type'],
-            'session': training_session,
+            'word_type': testing_settings['word_type'],
+            'session': testing_session,
         }
 
         return render(request, 'training/testing/testing_complete.html', context)
@@ -532,34 +488,34 @@ class DownloadWordsView(View):
 
 
 class CalendarView(LoginRequiredMixin, TemplateView):
-    """Страница календаря тренировок."""
+    """Страница календаря тестирований."""
 
-    template_name = 'training/training_calendar.html'
+    template_name = 'training/testing/testing_calendar.html'
 
 
 class CalendarDataView(LoginRequiredMixin, View):
-    """API endpoint для получения данных о тренировках за месяц."""
+    """API endpoint для получения данных тестирований за месяц."""
 
     def get(self, request):
-        """Возвращает JSON с тренировками за указанный месяц."""
+        """Возвращает JSON с тестированиями за указанный месяц."""
         try:
             year = int(
                 request.GET.get('year', datetime.now(tz=UTC).year),
             )
             month = int(
-                request.GET.get('month', datetime.now(tz=timezone.utcы).month),
+                request.GET.get('month', datetime.now(tz=UTC).month),
             )
         except (ValueError, TypeError):
             return JsonResponse({'error': 'Неверный формат даты'}, status=400)
 
-        # Получаем все тренировки пользователя за месяц
-        sessions = TrainingSession.objects.filter(
+        # Получаем все тестирования пользователя за месяц.
+        sessions = TestingSession.objects.filter(
             user=request.user,
             started_at__year=year,
             started_at__month=month,
         ).order_by('started_at')
 
-        # Группируем тренировки по дням
+        # Группируем тестирования по дням.
         calendar_data = {}
         for session in sessions:
             day = session.started_at.day

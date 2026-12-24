@@ -1,7 +1,7 @@
-<!-- training/testing_complete.html -->
+<!-- training/testing/testing_complete.html -->
 {% extends "base.html" %}
 
-{% block title %}Результаты тренировки{% endblock %}
+{% block title %}Результаты тестирования{% endblock %}
 
 {% block content %}
   <div class="row justify-content-center">
@@ -23,8 +23,8 @@
           <div class="row g-3 mb-4">
             <div class="col-4">
               <div class="border rounded p-3">
-                <div class="display-6">{{ total_words }}</div>
-                <div class="small text-muted">всего слов</div>
+                <div class="display-6">{{ total_items }}</div>
+                <div class="small text-muted">всего элементов</div>
               </div>
             </div>
             <div class="col-4">
@@ -44,13 +44,13 @@
           <!-- Тип тестирования -->
           <div class="mb-4">
             <p>
-              <strong>Тип слов:</strong>
-              {% if word_type == 'learned' %}
-                Изученные
-              {% elif word_type == 'not_learned' %}
-                Не изученные
+              <strong>Тип:</strong>
+              {% if word_type == 'words' %}
+                Слова
+              {% elif word_type == 'phrases' %}
+                Словосочетания
               {% else %}
-                Все активные
+                Не определён
               {% endif %}
             </p>
             {% if session %}
@@ -61,7 +61,7 @@
           <!-- Кнопки действий -->
           <div class="d-grid gap-2">
             <a href="{% url 'testing_start' %}" class="btn btn-primary rounded-pill">
-              Новая тренировка
+              Новое тестирование
             </a>
             <a href="{% url 'active_words' %}" class="btn btn-outline-secondary rounded-pill">
               📋 К списку активных слов

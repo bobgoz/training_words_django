@@ -1,4 +1,4 @@
-"""Тестирование маршрутов приложения training."""
+"""Тестирование маршрутов словаря, тестирования и практики."""
 
 from django.test import SimpleTestCase
 from django.urls import resolve, reverse
@@ -20,7 +20,7 @@ from training.views import (
 )
 
 
-class TrainingUrlsTest(SimpleTestCase):
+class TestingUrlsTest(SimpleTestCase):
     @classmethod
     def setUpClass(cls):
         cls.args = (1,)
@@ -53,7 +53,7 @@ class TrainingUrlsTest(SimpleTestCase):
         url = reverse('delete_word', args=self.args)
         self.assertEqual(resolve(url).func.view_class, DeleteWordView)
 
-    def test_training_setup_resolve_view(self):
+    def test_testing_setup_resolve_view(self):
         url = reverse('testing_start')
         self.assertEqual(resolve(url).func.view_class, TestingSetupView)
 
@@ -65,7 +65,7 @@ class TrainingUrlsTest(SimpleTestCase):
         url = reverse('search')
         self.assertEqual(resolve(url).func.view_class, SearchView)
 
-    def test_train_answer_words_resolve_view(self):
+    def test_testing_answer_words_resolve_view(self):
         url = reverse('testing_answer')
         self.assertEqual(resolve(url).func.view_class, TestingAnswerView)
 
@@ -73,6 +73,6 @@ class TrainingUrlsTest(SimpleTestCase):
         url = reverse('testing_complete')
         self.assertEqual(resolve(url).func.view_class, TestingCompleteView)
 
-    def test_train_card_resolve_view(self):
+    def test_testing_card_resolve_view(self):
         url = reverse('testing_card')
         self.assertEqual(resolve(url).func.view_class, TestingCardView)

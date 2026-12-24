@@ -1,4 +1,4 @@
-"""Тестирование маршрутов приложения training."""
+"""Тестирование маршрутов словаря."""
 
 from http import HTTPStatus
 
@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 
-class TestTrainingUrl(TestCase):
+class TestWordUrls(TestCase):
     def setUp(self):
         self.urls = [
             reverse('active_words'),

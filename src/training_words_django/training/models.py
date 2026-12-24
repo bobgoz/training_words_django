@@ -155,8 +155,8 @@ class Word(
         return self.word
 
 
-class TrainingSession(models.Model):
-    """Сессия тренировки"""
+class TestingSession(models.Model):
+    """Сессия тестирования."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -167,6 +167,10 @@ class TrainingSession(models.Model):
     total_words = models.IntegerField(default=0)
     correct_words = models.IntegerField(default=0)
     incorrect_words = models.IntegerField(default=0)
+
+    class Meta:
+        # Сохраняем таблицу существующих сессий после переименования модели.
+        db_table = 'training_trainingsession'
 
     @property
     def accuracy(self):

@@ -20,7 +20,7 @@ from django.views.generic import (
     TemplateView,
     UpdateView,
 )
-from training.models import TrainingSession, Word
+from training.models import TestingSession, Word
 
 from .forms import RegisterForm
 from .utils import send_verification_email
@@ -169,21 +169,24 @@ class StatisticsView(LoginRequiredMixin, TemplateView):
             updated_at__gte=month_ago,
         ).count()
 
-        # Активность (тренировки за последние 30 дней)
-        sessions = TrainingSession.objects.filter(
+        # Активность тестирования за последние 30 дней.
+        sessions = TestingSession.objects.filter(
             user=user, started_at__gte=month_ago
         )
         sessions_count = sessions.count()
-        total_trainings = (
+        total_tested_items = (
             sessions.aggregate(total=models.Sum("total_words"))["total"] or 0
         )
-        correct_trainings = (
+        correct_tested_items = (
             sessions.aggregate(total=models.Sum("correct_words"))["total"] or 0
         )
 
         avg_accuracy = 0
-        if total_trainings > 0:
-            avg_accuracy = round(correct_trainings / total_trainings * 100, 1)
+        if total_tested_items > 0:
+            avg_accuracy = round(
+                correct_tested_items / total_tested_items * 100,
+                1,
+            )
 
         context.update(
             {
@@ -197,10 +200,10 @@ class StatisticsView(LoginRequiredMixin, TemplateView):
                 # Динамика за месяц
                 "words_added_month": words_added_month,
                 "words_learned_month": words_learned_month,
-                # Активность тренировок
+                # Активность тестирования
                 "sessions_count": sessions_count,
-                "total_trainings": total_trainings,
-                "correct_trainings": correct_trainings,
+                "total_tested_items": total_tested_items,
+                "correct_tested_items": correct_tested_items,
                 "avg_accuracy": avg_accuracy,
             }
         )

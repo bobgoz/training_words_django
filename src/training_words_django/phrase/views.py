@@ -89,7 +89,7 @@ class DeletePhraseView(LoginRequiredMixin, DeleteView):
 class ShowActivePhrasesView(BaseShowingViewMixin):
     """Вью для отображения актианых словосочетаний."""
 
-    page_title = 'Активные словосочетания (участвуют в тренировке)'
+    page_title = 'Активные словосочетания (доступны для тестирования)'
     empty_message = 'Нет активныз словосочетаний'
 
     def get_queryset(self):

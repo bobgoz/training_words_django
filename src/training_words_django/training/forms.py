@@ -100,8 +100,8 @@ class EditWordForm(
     def clean(self):
         """Очищает данные формы.
 
-        Если Пользователь выбрал слово как активное,
-        сбрасывается дата следующей тренировки.
+        Если пользователь выбрал слово как активное,
+        сбрасывается дата следующего повторения.
 
         Если слово сохраняется
         с флагом is_active, флаг
@@ -157,8 +157,8 @@ class EditWordForm(
             )
 
 
-class TrainingSettingsForm(forms.Form):
-    """Форма настройки тренировки."""
+class TestingSettingsForm(forms.Form):
+    """Форма настройки тестирования."""
 
     WORD_TYPE_CHOICES = (
         ('words', 'Слова'),
@@ -168,7 +168,7 @@ class TrainingSettingsForm(forms.Form):
     word_type = forms.ChoiceField(
         choices=WORD_TYPE_CHOICES,
         widget=forms.RadioSelect,
-        label='Тип тренировки',
+        label='Тип тестирования',
         required=True,
     )
 
@@ -182,12 +182,12 @@ class TrainingSettingsForm(forms.Form):
         ).exists():
             self.fields['only_en_words'] = forms.BooleanField(
                 label='Только английские слова',
-                help_text='Начни тренировку английских слов',
+                help_text='Начните тестирование английских слов',
                 required=False,
             )
             self.fields['only_ru_words'] = forms.BooleanField(
                 label='Только русские слова',
-                help_text='Начни тренировку русских слов',
+                help_text='Начните тестирование русских слов',
                 required=False,
             )
 

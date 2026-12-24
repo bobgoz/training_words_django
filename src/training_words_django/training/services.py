@@ -1,4 +1,4 @@
-"""Сервисная логика для приложения Training."""
+"""Сервисная логика словаря и тестирования."""
 
 import uuid
 
@@ -7,15 +7,15 @@ from eng_to_ru import Translator
 from unidecode import unidecode
 
 
-def clean_session(request):
-    """Очистка сессии."""
-    request.session.pop('training_words', None)
-    request.session.pop('training_current_index', None)
-    request.session.pop('training_settings', None)
-    request.session.pop('training_session_id', None)
-    request.session.pop('training_correct_count', None)
-    request.session.pop('training_incorrect_count', None)
-    request.session.pop('training_total_words', None)
+def clean_testing_session(request):
+    """Очищает временные данные тестирования из сессии браузера."""
+    request.session.pop('testing_items', None)
+    request.session.pop('testing_current_index', None)
+    request.session.pop('testing_settings', None)
+    request.session.pop('testing_session_id', None)
+    request.session.pop('testing_correct_count', None)
+    request.session.pop('testing_incorrect_count', None)
+    request.session.pop('testing_total_items', None)
 
 
 def image_unique_name(instance, filename):

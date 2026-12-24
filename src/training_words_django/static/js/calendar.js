@@ -1,4 +1,4 @@
-// Календарь тренировок
+// Календарь тестирований
 (function() {
   'use strict';
 
@@ -18,7 +18,7 @@
   const nextMonthBtn = document.getElementById('nextMonth');
   const todayBtn = document.getElementById('todayBtn');
   const tooltip = document.getElementById('calendarTooltip');
-  const modal = new bootstrap.Modal(document.getElementById('trainingModal'));
+  const modal = new bootstrap.Modal(document.getElementById('testingModal'));
   const modalBody = document.getElementById('modalBody');
 
   // Инициализация
@@ -102,7 +102,7 @@
       const dayCell = document.createElement('div');
       dayCell.className = 'calendar-day';
 
-      // Проверяем, есть ли тренировки в этот день
+      // Проверяем, есть ли тестирования в этот день.
       const hasSessions = sessionsData[day] && sessionsData[day].length > 0;
 
       if (hasSessions) {
@@ -154,7 +154,7 @@
     if (!sessions || sessions.length === 0) return;
 
     const count = sessions.length;
-    const pluralForm = count === 1 ? 'тренировка' : count < 5 ? 'тренировки' : 'тренировок';
+    const pluralForm = count === 1 ? 'тестирование' : count < 5 ? 'тестирования' : 'тестирований';
 
     tooltip.querySelector('.calendar-tooltip__content').textContent =
       `${count} ${pluralForm}`;
@@ -181,14 +181,14 @@
       const accuracyClass = session.accuracy >= 80 ? 'success' : session.accuracy >= 60 ? 'warning' : 'danger';
 
       html += `
-        <div class="training-session-card ${index > 0 ? 'mt-3' : ''}">
+        <div class="testing-session-card ${index > 0 ? 'mt-3' : ''}">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="fw-bold">🕐 ${session.time}</span>
             <span class="badge bg-${accuracyClass}">${session.accuracy}%</span>
           </div>
-          <div class="training-session-stats">
+          <div class="testing-session-stats">
             <div class="stat-item">
-              <span class="stat-label">Всего слов:</span>
+              <span class="stat-label">Всего элементов:</span>
               <span class="stat-value">${session.total_words}</span>
             </div>
             <div class="stat-item">

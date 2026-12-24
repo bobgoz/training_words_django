@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Календарь тренировок{% endblock %}
+{% block title %}Календарь тестирований{% endblock %}
 
 {% block content %}
   <div class="page-header">
     <div>
-      <h1 class="page-title">📅 Календарь тренировок</h1>
-      <p class="page-subtitle">Отслеживайте историю ваших тренировок</p>
+      <h1 class="page-title">📅 Календарь тестирований</h1>
+      <p class="page-subtitle">Отслеживайте историю ваших тестирований</p>
     </div>
   </div>
 
@@ -52,11 +52,11 @@
   </div>
 
   <!-- Модальное окно с деталями -->
-  <div class="modal fade" id="trainingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal fade" id="testingModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Тренировки за день</h5>
+          <h5 class="modal-title">Тестирования за день</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
         </div>
         <div class="modal-body" id="modalBody">

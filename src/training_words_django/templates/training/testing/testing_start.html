@@ -16,7 +16,7 @@
               {% csrf_token %}
               {% bootstrap_form form %}
               <div class="d-flex justify-content-center gap-3">
-                {% bootstrap_button "Начать тренировку" button_type="submit" button_class="btn-primary rounded-pill" %}
+                {% bootstrap_button "Начать тестирование" button_type="submit" button_class="btn-primary rounded-pill" %}
                 {% url 'index' as index %}
                 {% bootstrap_button "На главную страницу" button_type="link" href=index button_class="btn btn-dark rounded-pill" %}
               </div>
@@ -27,7 +27,7 @@
         <div class="text-center mt-4">
           <small class="text-muted">
             💡 Слова с истекшим сроком повторения будут автоматически
-            добавлены в тренировку
+            добавлены в тестирование
           </small>
         </div>
       </div>

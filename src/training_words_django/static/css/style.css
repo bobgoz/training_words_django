@@ -712,7 +712,7 @@ a {
   }
 
 /* ========================================
-   Календарь тренировок
+   Календарь тестирований
    ======================================== */
 
 .calendar-header {
@@ -849,14 +849,14 @@ a {
 }
 
 /* Модальное окно с деталями */
-.training-session-card {
+.testing-session-card {
     padding: 1rem;
     background: var(--surface-muted);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
 }
 
-.training-session-stats {
+.testing-session-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.75rem;
@@ -909,7 +909,7 @@ a {
         padding: 0.4rem 0.2rem;
     }
 
-    .training-session-stats {
+    .testing-session-stats {
         grid-template-columns: 1fr;
     }
 }
