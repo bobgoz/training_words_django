@@ -54,7 +54,7 @@ class TrainingUrlsTest(SimpleTestCase):
         self.assertEqual(resolve(url).func.view_class, DeleteWordView)
 
     def test_training_setup_resolve_view(self):
-        url = reverse('testing_setup')
+        url = reverse('testing_start')
         self.assertEqual(resolve(url).func.view_class, TestingSetupView)
 
     def test_reset_learned_words_resolve_view(self):

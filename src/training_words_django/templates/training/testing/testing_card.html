@@ -2,7 +2,7 @@
 {% load bootstrap_icons %}
 {% load django_bootstrap5 %}
 
-{% block title %}Тренировка{% endblock %}
+{% block title %}Тестирование{% endblock %}
 
 {% block content %}
   <div class="container py-4">
@@ -134,11 +134,10 @@
             </div>
           </div>
         </div>
-        <!-- Прервать тренировку -->
         <div class="text-center">
           <form action="{% url 'testing_answer' %}" method="post">
             {% csrf_token %}
-            {% bootstrap_button "Прервать тренировку" button_class="btn btn-outline-warning rounded-pill py-2" button_type="submit" name="is_abort" value="true" %}
+            {% bootstrap_button "Прервать тестирование" button_class="btn btn-outline-warning rounded-pill py-2" button_type="submit" name="is_abort" value="true" %}
           </form>
         </div>
       </div>

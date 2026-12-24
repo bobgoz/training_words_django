@@ -208,7 +208,7 @@ class SearchView(BaseShowingViewMixin):
 
 
 class TestingSetupView(LoginRequiredMixin, View):
-    """Настройка и начало тренировки."""
+    """Настройка и начало тестирования."""
 
     def get(self, request):
         """Показать форму настроек."""
@@ -219,14 +219,16 @@ class TestingSetupView(LoginRequiredMixin, View):
         Phrase.ensure_min_active_items(user, MIN_ACTIVE_PHRASES)
 
         form = TrainingSettingsForm(user=request.user)
-        return render(request, 'training/train_setup.html', {'form': form})
+        return render(request, 'training/testing/testing_start.html', {'form': form})
 
     def post(self, request):
-        """Обрабатывает настройки тренировки."""
+        """Обрабатывает настройки тестирования."""
         form = TrainingSettingsForm(request.POST, user=request.user)
 
         if not form.is_valid():
-            return render(request, 'training/train_setup.html', {'form': form})
+            return render(
+                request, 'training/testing_start.html', {'form': form}
+            )
 
         word_type = form.cleaned_data.get('word_type')
 
@@ -243,7 +245,7 @@ class TestingSetupView(LoginRequiredMixin, View):
             messages.warning(
                 request, 'Нет слов для тренировки с выбранными параметрами!'
             )
-            return redirect('testing_setup')
+            return redirect('testing_start')
 
         request.session.setdefault(
             'training_words',
@@ -314,7 +316,7 @@ class TestingCardView(LoginRequiredMixin, View):
             'word_type': request.session['training_settings']['word_type'],
         }
 
-        return render(request, 'training/train_card.html', context)
+        return render(request, 'training/testing/testing_card.html', context)
 
 
 class TestingAnswerView(LoginRequiredMixin, View):
@@ -448,7 +450,7 @@ class TestingCompleteView(LoginRequiredMixin, View):
             training_session.incorrect_words = incorrect_count
             training_session.save()
         else:
-            return redirect('testing_setup')
+            return redirect('testing_start')
 
         clean_session(request)
         # Рассчитываем процент правильных ответов
@@ -465,7 +467,7 @@ class TestingCompleteView(LoginRequiredMixin, View):
             'session': training_session,
         }
 
-        return render(request, 'training/testing_complete.html', context)
+        return render(request, 'training/testing/testing_complete.html', context)
 
 
 class ResetLearnedWordsView(LoginRequiredMixin, View):

@@ -43,7 +43,7 @@ urlpatterns = [
     path(
         'testing/setup/',
         views.TestingSetupView.as_view(),
-        name='testing_setup',
+        name='testing_start',
     ),
     path(
         'testing/card/', views.TestingCardView.as_view(), name='testing_card'
