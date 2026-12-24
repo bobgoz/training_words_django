@@ -11,7 +11,7 @@
         <p class="card-text">{{ object.example|default_if_none:"Нет примеров" }}</p>
 
         {% if object.image %}
-          <img src="{{ object.image.url }}" alt="{{ object.word }}">
+          <img src="{{ object.image.url }}" alt="{{ object.word }}" class="img-fluid">
         {% endif %}
 
         <form action="{% url 'practice_next' %}" method="post">
