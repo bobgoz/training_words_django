@@ -165,8 +165,12 @@ exclude = [
     "venv",
     "migrations",
     "manage.py",
+    "settings.py",
 ]
+line-length = 79
 
+[tool.ruff.lint]
+extend-select = ["E501"]
 
 [tool.uv]
 package = false

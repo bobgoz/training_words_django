@@ -219,7 +219,9 @@ class TestingSetupView(LoginRequiredMixin, View):
         Phrase.ensure_min_active_items(user, MIN_ACTIVE_PHRASES)
 
         form = TestingSettingsForm(user=request.user)
-        return render(request, 'training/testing/testing_start.html', {'form': form})
+        return render(
+            request, 'training/testing/testing_start.html', {'form': form}
+        )
 
     def post(self, request):
         """Обрабатывает настройки тестирования."""
@@ -423,7 +425,11 @@ class TestingCompleteView(LoginRequiredMixin, View):
             'session': testing_session,
         }
 
-        return render(request, 'training/testing/testing_complete.html', context)
+        return render(
+            request,
+            'training/testing/testing_complete.html',
+            context,
+        )
 
 
 class ResetLearnedWordsView(LoginRequiredMixin, View):

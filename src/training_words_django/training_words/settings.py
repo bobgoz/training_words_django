@@ -171,7 +171,8 @@ DROPBOX_USE = os.getenv('DROPBOX_USE', 'false').lower() == 'true'
 
 if not DROPBOX_USE and not DEBUG:
     raise ImproperlyConfigured(
-        'В продакшене нужно установить переменную DROPBOX_USE=true в файле .env!'
+        'В продакшене нужно установить переменную DROPBOX_USE=true в файле '
+        ' .env!'
     )
 
 if DROPBOX_USE:
