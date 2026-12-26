@@ -5,24 +5,40 @@
 {% block content %}
   <div class="d-flex flex-column align-items-center">
     <div class="card mt-4">
-      <div class="card-body text-center">
-        <h3 class="card-title">{{ object.word }}</h3>
-        <p class="card-text">{{ object.definition|default_if_none:"Нет определения" }}</p>
-        <p class="card-text">{{ object.example|default_if_none:"Нет примеров" }}</p>
+      <div class="card-body text-center m-3">
+        <div>
+          <h3 class="card-title">{{ object.word }}</h3>
+        </div>
 
-        {% if object.image %}
-          <img
-            src="{{ object.image.url }}"
-            alt="{{ object.word }}"
-            class="img-fluid rounded"
-            style="max-height: 250px"
-          >
+        {% if object.definition %}
+          <div class="my-3">
+            <p class="card-text">Определение слова:<br>{{ object.definition }}</p>
+          </div>
         {% endif %}
 
-        <form action="{% url 'practice_next' %}" method="post">
-          {% csrf_token %}
-          <button class="btn btn-primary">Следующее слово</button>
-        </form>
+        {% if object.example %}
+          <div class="my-3">
+            <p class="card-text">Пример использования:<br><h4>{{ object.example }}</h4></p>
+          </div>
+        {% endif %}
+
+        {% if object.image %}
+          <div p-3>
+            <img
+              src="{{ object.image.url }}"
+              alt="{{ object.word }}"
+              class="img-fluid rounded"
+              style="max-height: 250px"
+            >
+          </div>
+        {% endif %}
+
+        <div class="mt-4">
+          <form action="{% url 'practice_next' %}" method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary">Следующее слово</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
