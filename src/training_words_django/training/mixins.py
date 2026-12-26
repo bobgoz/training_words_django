@@ -33,7 +33,7 @@ class BaseShowingViewMixin(LoginRequiredMixin, ListView):
         'repetition_count': 'repetition_count',
     }
 
-    default_order = 'repetition_count'
+    default_order = 'alphabet'
 
     def apply_erdering(self, queryset):
         """Сортирует queryset по разрешённому параметру order."""
