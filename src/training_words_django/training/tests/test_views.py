@@ -7,7 +7,6 @@ from training.views import (
     DeleteWordView,
     DetailWordView,
     EditWordView,
-    ResetLearnedWordsView,
     SearchView,
     ShowActiveWordsView,
     ShowInactiveWordsView,
@@ -56,10 +55,6 @@ class TestingUrlsTest(SimpleTestCase):
     def test_testing_setup_resolve_view(self):
         url = reverse('testing_start')
         self.assertEqual(resolve(url).func.view_class, TestingSetupView)
-
-    def test_reset_learned_words_resolve_view(self):
-        url = reverse('reset_learned_words')
-        self.assertEqual(resolve(url).func.view_class, ResetLearnedWordsView)
 
     def test_search_words_resolve_view(self):
         url = reverse('search')

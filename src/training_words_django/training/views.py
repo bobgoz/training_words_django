@@ -433,22 +433,6 @@ class TestingCompleteView(LoginRequiredMixin, View):
         )
 
 
-class ResetLearnedWordsView(LoginRequiredMixin, View):
-    """Вью для сброса выученных слов.
-
-    Переводит флаг is learned
-    на False для всех слов пользователя.
-    """
-
-    def post(self, request):
-        """Перевод флага is_learned на False для сброса слов."""
-        Word.words.is_learned(request.user).update(
-            is_learned=False,
-            next_review_date=timezone.now(),
-        )
-        return redirect('active_words')
-
-
 class DownloadWordsView(View):
     """Вью для обработки загрузки csv-файла с данными."""
 

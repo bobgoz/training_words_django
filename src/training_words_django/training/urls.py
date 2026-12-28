@@ -5,11 +5,6 @@ from . import views
 urlpatterns = [
     path('new_word/', views.WordCreateView.as_view(), name='add_word'),
     path(
-        'reset_learned/',
-        views.ResetLearnedWordsView.as_view(),
-        name='reset_learned_words',
-    ),
-    path(
         'word_manager/active/',
         views.ShowActiveWordsView.as_view(),
         name='active_words',
