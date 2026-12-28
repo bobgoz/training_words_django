@@ -61,6 +61,13 @@ class WordManager(models.Manager):
         """Количество всех изученных слов"""
         return self.is_learned(user).count()
 
+    def words_for_practice(self, user):
+        """Слова для практики.
+
+        Выборка тех слов, которые имеют repetition_count=0 и флаг is_active.
+        """
+        return self.is_active(user).filter(repetition_count=0)
+
     # ----------Локализация----------
     def language_ru(self, user):
         """Только русские слова (активные, не изученные)"""

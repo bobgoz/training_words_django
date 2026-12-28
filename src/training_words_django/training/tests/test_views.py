@@ -4,6 +4,8 @@ from django.test import SimpleTestCase
 from django.urls import resolve, reverse
 
 from training.views import (
+    CalendarDataView,
+    CalendarView,
     DeleteWordView,
     DetailWordView,
     EditWordView,
@@ -71,3 +73,11 @@ class TestingUrlsTest(SimpleTestCase):
     def test_testing_card_resolve_view(self):
         url = reverse('testing_card')
         self.assertEqual(resolve(url).func.view_class, TestingCardView)
+
+    def test_testing_calendar_resolve_view(self):
+        url = reverse('calendar')
+        self.assertEqual(resolve(url).func.view_class, CalendarView)
+
+    def test_testing_calendar_data_resolve_view(self):
+        url = reverse('calendar_data')
+        self.assertEqual(resolve(url).func.view_class, CalendarDataView)

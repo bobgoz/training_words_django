@@ -544,7 +544,7 @@ class PracticeStartView(LoginRequiredMixin, View):
         practice_word_ids словаря session
         """
         request.session['practice_word_ids'] = list(
-            Word.words.is_active(request.user).values_list(
+            Word.words.words_for_practice(request.user).values_list(
                 'id',
                 flat=True,
             )
