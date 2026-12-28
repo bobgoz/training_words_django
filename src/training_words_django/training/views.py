@@ -3,7 +3,7 @@
 import csv
 import io
 import logging
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 from random import shuffle
 
 from django.contrib import messages
@@ -11,6 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import (
     CreateView,
